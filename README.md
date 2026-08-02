@@ -29,34 +29,7 @@ within a single frame, a single homogeneous branch trades spatial evidence
 against context, repeated down-sampling destroys the high-frequency
 silhouette, and the top-down FPN fuses pyramid levels by addition or
 concatenation rather than by attention. MsCoFFe tackles one reason per
-sub-module, and combines the four in **parallel** on the same input:
-
-```
-           +--------+  +--------+  +--------+  +-----------------+
-x -------> |   MKP  |  |   FCM  |  |   HFP  |  | SDP(x, x_high)  |
-           +---+----+  +---+----+  +---+----+  +--------+--------+
-               |           |           |                  |
-               +-----+-----+-----+----+------------------+
-                     |
-               [concat along C]  ->  Conv 1x1 + BN + SiLU  ->  y = fused + x
-```
-
-| Sub-module | Core operation | Why |
-| ---------- | -------------- | --- |
-| **MKP** -- Multi-kernel Perception | `DW3x3 -> PW -> DW5x5 -> PW -> DW7x7` + identity residual | progressively growing receptive field, at depth-wise cost |
-| **FCM** -- Feature Cross-fusion | split channels 3/4 context + 1/4 detail; spatial gate(detail) x context + channel gate(context) x detail | shallow branch tells deep where; deep tells shallow what |
-| **HFP** -- High-Frequency Perception | 2-D DCT, zero the low-frequency quadrant, IDCT; spatial + channel attention on the high-pass response | recovers the silhouette that down-sampling destroys; fp32-guarded for AMP |
-| **SDP** -- Spatial-Dependency Fusion | patch-wise (8x8) cross-attention between `x` and the up-sampled `x_high` from the next coarser level | pulls coarse context in at `O(patch^2)` instead of `O(HW)` |
-
-The block is channel-preserving (`y.shape == x.shape`), so it drops in
-without touching the FPN, decoder or loss. Each branch is behind a
-`use_*` flag on `MsCoFFeModule`; passing
-`-u HybridEncoder.use_hfp=False` disables a single branch without
-touching the yaml.
-
-A longer description, including where the block is inserted inside the
-DEIMv2 / RT-DETR and Ultralytics detectors, is in
-[`docs/architecture.md`](docs/architecture.md).
+sub-module, and combines the four in **parallel** on the same input.
 
 ## 2. Repository layout
 

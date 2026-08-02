@@ -1,0 +1,25 @@
+# DEIMv2-DINOv3-M (ViT-Tiny+) | VisDrone2019-DET (10 classes)
+# Variant: DEIMv2 + MsCoFFe (all four modules)
+#
+# 150 epochs, 640x640, batch 8, single RTX 4090 (24 GB).
+# The full training recipe lives in base/uav_150e.yml and is byte-identical
+# across every variant, so the only difference between the baseline and the
+# MsCoFFe run below is the four switches at the bottom of this file.
+
+__include__: [
+  '../dataset/visdrone_detection.yml',
+  '../runtime.yml',
+  '../base/dataloader.yml',
+  '../base/optimizer.yml',
+  '../base/deimv2.yml',
+  '../base/uav_150e.yml',
+  '../base/deimv2_dinov3_m.yml',
+]
+
+output_dir: ./outputs/deimv2_dinov3m_visdrone_mscoffe
+
+HybridEncoder:
+  use_mkp: True   # MKPConv     -- multi-kernel perception (progressive 3/5/7 receptive field)
+  use_fcm: True   # FCM         -- feature cross-fusion (context <-> detail gating)
+  use_hfp: True   # HFP         -- high-frequency perception (DCT high-pass attention)
+  use_sdp: True   # SDPFusion   -- spatial dependency fusion (patch cross-attention with P(n+1))

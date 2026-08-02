@@ -1,0 +1,40 @@
+# DEIM + RT-DETRv2 (PResNet-50-d) architecture used for the RT-DETR experiments.
+#
+# Architecture + loss overrides only -- include this *after* `base/uav_150e.yml`.
+# It swaps VFL for the MAL loss used by the Dense-O2O recipe and unfreezes the
+# backbone BN, which is what the DEIM training strategy expects.
+
+# PResNet-50-d, BN unfrozen for Dense-O2O training.
+PResNet:
+  depth: 50
+  variant: d
+  freeze_at: -1
+  freeze_norm: False
+  pretrained: True
+  local_model_dir: ./weights/resnets/
+
+RTDETRTransformerv2:
+  query_pos_method: as_reg
+  activation: silu
+  mlp_act: silu
+
+# The HybridEncoder is shared with DEIMv2, so the MsCoFFe switches behave
+# identically here; only the CSP variant differs from the RT-DETRv2 default.
+HybridEncoder:
+  version: deim
+  csp_type: csp2
+  fuse_op: sum
+
+# MAL (Dense O2O) instead of VFL.
+DEIMCriterion:
+  weight_dict: {loss_mal: 1, loss_bbox: 5, loss_giou: 2}
+  losses: ['mal', 'boxes']
+  gamma: 1.5
+  alpha: 0.75
+  use_uni_set: False
+
+  matcher:
+    type: HungarianMatcher
+    weight_dict: {cost_class: 2, cost_bbox: 5, cost_giou: 2}
+    alpha: 0.25
+    gamma: 2.0

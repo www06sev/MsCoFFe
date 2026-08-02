@@ -1,0 +1,112 @@
+# DEIMv2-HGNetv2-L + MsCoFFe, dual-stream RGB-T variant | DroneVehicle (5 classes)
+#
+# Optional extension of the paper: the same MsCoFFe encoder, fed by two backbones.
+#   - IR backbone   (HGNetv2-L) receives x[:, 3:]  -- the primary modality
+#   - RGB backbone  (HGNetv2-L, deep-copied from the IR one) receives x[:, :3]
+#   - ZeroConv2d x3 (P3/P4/P5), weight and bias initialised to zero, so at step 0
+#     the network is numerically identical to the IR-only model
+#   - HybridEncoder + MsCoFFe (all four modules) consumes the fused pyramid
+#   - DEIMTransformer decoder, unchanged
+#
+# Trained by `train_rgbt.py`, which selects the stage via --stage:
+#   Stage 1: freeze the IR backbone, encoder and decoder; train only the RGB
+#            branch and the zero convolutions
+#   Stage 2: unfreeze everything and fine-tune jointly at a very small LR
+#
+# Note: multi-scale training is deliberately disabled here.  The DCT inside
+# HFP/FCM runs through cuFFT, which under fp16 only supports power-of-two sizes;
+# a 576 px input would produce 72x72 features and fail.  The input is therefore
+# pinned to 640x640 (`base_size_repeat: ~`).
+
+__include__: [
+  '../runtime.yml',
+  '../base/dataloader.yml',
+  '../base/optimizer.yml',
+  '../base/deimv2.yml',
+  # Last, so that its transforms.ops are not overwritten by base/dataloader.yml.
+  '../dataset/drone_vehicle_rgbt.yml',
+]
+
+output_dir: ./outputs/deimv2_hgnetv2l_dronevehicle_rgbt_mscoffe
+
+clip_max_norm: 0.1
+use_amp: True
+use_ema: True
+
+ema:
+  type: ModelEMA
+  decay: 0.9999
+  warmups: 2000
+  start: 0
+
+# Stage-1 schedule; `train_rgbt.py --stage 2` swaps in stage2_epochs / stage2_lr.
+epoches: 80
+
+lrsheduler:    flatcosine
+lr_gamma:      0.5
+warmup_iter:   1000
+flat_epoch:    40
+no_aug_epoch:  10
+
+checkpoint_freq: 10
+
+train_dataloader:
+  total_batch_size: 8
+  num_workers:      4
+  shuffle:          True
+  drop_last:        True
+  collate_fn:
+    type: BatchImageCollateFunction
+    base_size: 640
+    base_size_repeat: ~       # null -> multi-scale off, fixed 640x640
+    stop_epoch: 70
+
+val_dataloader:
+  total_batch_size: 8
+  num_workers:      4
+
+model: DualStreamDEIM
+
+DualStreamDEIM:
+  backbone: HGNetv2
+  encoder:  HybridEncoder
+  decoder:  DEIMTransformer
+  # backbone_rgb is not declared: DualStreamDEIM deep-copies `backbone` itself.
+
+HGNetv2:
+  name: 'B4'              # 'B4' is the DEIMv2-HGNetv2-L configuration
+  return_idx: [1, 2, 3]
+  freeze_at: -1
+  freeze_stem_only: True
+  freeze_norm: False
+  pretrained: True
+  local_model_dir: ./weights/hgnetv2/
+
+optimizer:
+  type: AdamW
+  params:
+    -
+      params: '^(?=.*backbone)(?!.*norm|bn).*$'
+      lr: 0.0000125
+    -
+      params: '^(?=.*(?:encoder|decoder))(?=.*(?:norm|bn)).*$'
+      weight_decay: 0.
+  lr: 0.00025
+  betas: [0.9, 0.999]
+  weight_decay: 0.000125
+
+# Two-stage control, read by train_rgbt.py
+rgbt_stage: stage1            # stage1 / stage2
+stage1_lr:  0.0005
+stage2_lr:  0.00005
+stage1_epochs: 80
+stage2_epochs: 30
+
+HybridEncoder:
+  in_channels: [512, 1024, 2048]
+  feat_strides: [8, 16, 32]
+  hidden_dim:   256
+  use_mkp: True   # MKPConv     -- multi-kernel perception (progressive 3/5/7 receptive field)
+  use_fcm: True   # FCM         -- feature cross-fusion (context <-> detail gating)
+  use_hfp: True   # HFP         -- high-frequency perception (DCT high-pass attention)
+  use_sdp: True   # SDPFusion   -- spatial dependency fusion (patch cross-attention with P(n+1))

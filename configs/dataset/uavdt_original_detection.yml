@@ -1,0 +1,54 @@
+# UAVDT (original annotations) -- COCO-format dataset config
+#
+# 3 classes: car, truck, bus  (0-indexed category ids)
+#
+# This config points at the *unmodified* UAVDT labels and exists so that the
+# effect of our label refinement can be measured independently of MsCoFFe;
+# see the label-cleaning ablation in the paper and datasets/README.md.
+#
+# Expected layout (relative to the repository root):
+#
+#   data/UAVDT_Original/
+#     images/{train,val}/*.jpg
+#     annotations/instances_{train,val}.json
+
+task: detection
+
+evaluator:
+  type: CocoEvaluator
+  iou_types: ['bbox', ]
+
+num_classes: 3
+remap_mscoco_category: False   # not MS-COCO, keep the original category ids
+
+train_dataloader:
+  type: DataLoader
+  dataset:
+    type: CocoDetection
+    img_folder: ./data/UAVDT_Original/images/train
+    ann_file:   ./data/UAVDT_Original/annotations/instances_train.json
+    return_masks: False
+    transforms:
+      type: Compose
+      ops: ~
+  shuffle: True
+  num_workers: 4
+  drop_last: True
+  collate_fn:
+    type: BatchImageCollateFunction
+
+val_dataloader:
+  type: DataLoader
+  dataset:
+    type: CocoDetection
+    img_folder: ./data/UAVDT_Original/images/val
+    ann_file:   ./data/UAVDT_Original/annotations/instances_val.json
+    return_masks: False
+    transforms:
+      type: Compose
+      ops: ~
+  shuffle: False
+  num_workers: 4
+  drop_last: False
+  collate_fn:
+    type: BatchImageCollateFunction

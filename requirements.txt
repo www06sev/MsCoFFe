@@ -1,0 +1,36 @@
+# MsCoFFe -- runtime requirements for the DEIMv2 / RT-DETR integration.
+#
+# The two MsCoFFe-specific dependencies are `torch-dct` (used by HFP for the
+# 2-D DCT) and `einops` (used by SDPFusion).  Everything else is standard
+# PyTorch / COCO-eval plumbing.
+#
+# For the Ultralytics YOLO26 integration, you additionally need
+#   pip install ultralytics==8.4.38
+# (AGPL-3.0; not pinned here so it doesn't leak into the DEIMv2 install.)
+
+# PyTorch stack -- pick versions that match your CUDA toolkit; the numbers
+# below are what the paper runs were produced with and are loose lower bounds.
+torch>=2.0
+torchvision>=0.15
+
+# Data / evaluation
+PyYAML>=6.0
+pycocotools>=2.0
+faster-coco-eval>=1.7
+
+# Backbone adapters
+timm>=1.0
+
+# MsCoFFe-specific
+torch-dct>=0.1.6
+einops>=0.8
+
+# Numerics / utilities
+numpy>=1.24
+scipy>=1.10
+Pillow>=9.0
+opencv-python>=4.5
+tqdm>=4.60
+
+# Logging
+tensorboard>=2.12

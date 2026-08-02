@@ -1,0 +1,18 @@
+# VisDrone2019-DET -- Ultralytics (YOLO txt) format.
+#
+# 10 classes, in the official order.  The `ignored regions` (id 0) and `others`
+# (id 11) categories of the raw annotations are dropped during conversion; see
+# datasets/README.md.
+#
+#   data/VisDrone2019/
+#     images/{train,val,test}/*.jpg
+#     labels/{train,val,test}/*.txt
+#
+path: ../data/VisDrone2019
+train: images/train
+val: images/val
+test: images/test
+
+nc: 10
+names: ['pedestrian', 'people', 'bicycle', 'car', 'van', 'truck',
+        'tricycle', 'awning-tricycle', 'bus', 'motor']

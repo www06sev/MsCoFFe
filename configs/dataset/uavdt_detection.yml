@@ -1,0 +1,56 @@
+# UAVDT (label-refined) -- COCO-format dataset config
+#
+# 3 classes: car, truck, bus  (0-indexed category ids)
+#
+# The original UAVDT annotations contain a large number of unlabelled /
+# mis-labelled vehicles; we release the refinement script and the resulting
+# annotation files, see datasets/README.md.  Use `uavdt_original_detection.yml`
+# to reproduce the numbers on the *unrefined* labels.
+#
+# Expected layout (relative to the repository root, or use an absolute path of
+# your own -- nothing else in the repo depends on this location):
+#
+#   data/UAVDT_Refined/
+#     images/{train,val}/*.jpg
+#     annotations/instances_{train,val}.json
+
+task: detection
+
+evaluator:
+  type: CocoEvaluator
+  iou_types: ['bbox', ]
+
+num_classes: 3
+remap_mscoco_category: False   # not MS-COCO, keep the original category ids
+
+train_dataloader:
+  type: DataLoader
+  dataset:
+    type: CocoDetection
+    img_folder: ./data/UAVDT_Refined/images/train
+    ann_file:   ./data/UAVDT_Refined/annotations/instances_train.json
+    return_masks: False
+    transforms:
+      type: Compose
+      ops: ~
+  shuffle: True
+  num_workers: 4
+  drop_last: True
+  collate_fn:
+    type: BatchImageCollateFunction
+
+val_dataloader:
+  type: DataLoader
+  dataset:
+    type: CocoDetection
+    img_folder: ./data/UAVDT_Refined/images/val
+    ann_file:   ./data/UAVDT_Refined/annotations/instances_val.json
+    return_masks: False
+    transforms:
+      type: Compose
+      ops: ~
+  shuffle: False
+  num_workers: 4
+  drop_last: False
+  collate_fn:
+    type: BatchImageCollateFunction

@@ -1,0 +1,16 @@
+# UAVDT with the original (unrefined) labels -- Ultralytics (YOLO txt) format.
+#
+# Kept so that the "original vs. refined labels" study of the paper can be
+# reproduced; the only difference to uavdt_refined.yaml is the annotation set.
+#
+#   data/UAVDT_original/
+#     images/{train,val}/*.jpg
+#     labels/{train,val}/*.txt
+#
+path: ../data/UAVDT_original
+train: images/train
+val: images/val
+test: images/val
+
+nc: 3
+names: ['car', 'truck', 'bus']

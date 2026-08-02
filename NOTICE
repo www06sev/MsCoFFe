@@ -1,0 +1,26 @@
+MsCoFFe
+Copyright 2026 The MsCoFFe Authors
+
+This product includes software developed at:
+
+  * DEIMv2 -- https://github.com/Intellindust-AI-Lab/DEIMv2 (Apache-2.0)
+    Vendored under ``engine/``.  Original files retain their upstream header.
+
+  * DEIM -- https://github.com/Intellindust-AI-Lab/DEIM (Apache-2.0)
+    Vendored under ``engine/deim/deim.py`` and related files.
+
+  * RT-DETR -- https://github.com/lyuwenyu/RT-DETR (Apache-2.0)
+    ``engine/core/*`` and ``engine/solver/*`` are derived from RT-DETR.
+
+  * Ultralytics YOLO -- https://github.com/ultralytics/ultralytics (AGPL-3.0)
+    Ultralytics source is NOT vendored.  ``integrations/ultralytics/`` ships
+    only a patch and the architecture yaml that adds MsCoFFe to whichever
+    Ultralytics you installed yourself.  ``yolo26-mscoffe.yaml`` is derived
+    from the official ``yolo26.yaml`` and retains its AGPL header.
+
+  * torchvision, timm, pycocotools -- the backbone adapters under
+    ``engine/backbone/`` wrap these upstream libraries.
+
+Backbone pre-trained weights inherit the licence of their upstream
+source.  Trained checkpoints are derivative works of the upstream
+pre-trained models; see docs/weights.md for the exact boundary.

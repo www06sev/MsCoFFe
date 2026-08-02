@@ -1,0 +1,79 @@
+# DroneVehicle -- RGB-T (visible + infrared) dataset config
+#
+# 5 classes after label normalisation (0-indexed):
+#   bus, car, feright_car, truck, van
+#
+# Used by the optional dual-stream extension (`train_rgbt.py`), where the
+# infrared stream is the primary modality and the visible stream is injected
+# through zero-initialised convolutions.  The MsCoFFe blocks inside
+# HybridEncoder are unchanged.
+#
+# Expected layout (relative to the repository root):
+#
+#   data/DroneVehicle/
+#     train/{trainimg, trainimgr, trainlabel, trainlabelr}
+#     val/  {valimg,   valimgr,   vallabel,   vallabelr}
+#     test/ {testimg,  testimgr,  testlabel,  testlabelr}
+#
+#   *img  = visible (RGB), *imgr = infrared, *label / *labelr = XML annotations
+
+task: detection
+
+evaluator:
+  type: CocoEvaluator
+  iou_types: ['bbox', ]
+
+num_classes: 5
+remap_mscoco_category: False
+
+train_dataloader:
+  type: DataLoader
+  dataset:
+    type: DroneVehicleRGBT
+    rgb_folder: './data/DroneVehicle/train/trainimg'
+    ir_folder:  './data/DroneVehicle/train/trainimgr'
+    ann_folder: './data/DroneVehicle/train/trainlabel'
+    night_only: False
+    night_threshold: 120
+    transforms:
+      type: Compose
+      # Geometric augmentation + normalisation only.  RandomPhotometricDistort is
+      # deliberately dropped: colour jitter is not semantically meaningful for the
+      # infrared modality.
+      ops:
+        - {type: RandomZoomOut, fill: 0}
+        - {type: RandomIoUCrop, p: 0.8}
+        - {type: SanitizeBoundingBoxes, min_size: 1}
+        - {type: RandomHorizontalFlip}
+        - {type: Resize, size: [640, 640], }
+        - {type: SanitizeBoundingBoxes, min_size: 1}
+        - {type: ConvertPILImage, dtype: 'float32', scale: True}
+        - {type: ConvertBoxes, fmt: 'cxcywh', normalize: True}
+      policy:
+        name: stop_epoch
+        epoch: 72
+        ops: ['RandomZoomOut', 'RandomIoUCrop']
+  shuffle: True
+  num_workers: 4
+  drop_last: True
+  collate_fn:
+    type: BatchImageCollateFunction
+
+val_dataloader:
+  type: DataLoader
+  dataset:
+    type: DroneVehicleRGBT
+    rgb_folder: './data/DroneVehicle/val/valimg'
+    ir_folder:  './data/DroneVehicle/val/valimgr'
+    ann_folder: './data/DroneVehicle/val/vallabel'
+    night_only: False
+    transforms:
+      type: Compose
+      ops:
+        - {type: Resize, size: [640, 640], }
+        - {type: ConvertPILImage, dtype: 'float32', scale: True}
+  shuffle: False
+  num_workers: 4
+  drop_last: False
+  collate_fn:
+    type: BatchImageCollateFunction

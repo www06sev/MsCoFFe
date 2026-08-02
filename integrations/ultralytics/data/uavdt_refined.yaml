@@ -1,0 +1,18 @@
+# UAVDT with refined labels -- Ultralytics (YOLO txt) format.
+#
+# `path` is resolved relative to the Ultralytics `datasets_dir` setting, so an
+# absolute path or a path relative to that setting both work.  See
+# datasets/README.md for how to build this layout and how the label refinement
+# was done.
+#
+#   data/UAVDT_Refined/
+#     images/{train,val}/*.jpg
+#     labels/{train,val}/*.txt      # class cx cy w h, normalised
+#
+path: ../data/UAVDT_Refined
+train: images/train
+val: images/val
+test: images/val # no official test split with public labels; val is reused
+
+nc: 3
+names: ['car', 'truck', 'bus']

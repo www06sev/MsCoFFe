@@ -1,0 +1,96 @@
+# Shared 150-epoch training recipe for the UAV benchmarks (UAVDT / VisDrone).
+#
+# Training recipe used by every UAVDT run in the paper -- baselines and MsCoFFe.
+# variants -- includes this file unchanged.  A leaf config therefore only has to
+# declare the dataset, the output directory and the four MsCoFFe switches, which
+# makes the comparisons strictly controlled.
+#
+# Single RTX 4090 (24 GB) | batch = 8 | image size = 640 | 150 epochs
+#
+# Safety guards
+#   clip_max_norm = 0.1   gradient clipping (standard for DETR-style decoders)
+#   use_amp       = True  mixed precision; the loss itself is computed in fp32
+#   use_ema       = True  EMA smoothing, refreshed when the aug stage switches
+#   warmup_iter   = 2000  linear warm-up counted in iterations, not epochs
+#
+# Schedule (scaled from the 58-epoch DEIM recipe, keeping the same proportions:
+# flat 50 %, no-aug 13 %, aug stop 87 %)
+
+clip_max_norm: 0.1
+use_amp: True
+use_ema: True
+
+ema:
+  type: ModelEMA
+  decay: 0.9999
+  warmups: 2000
+  start: 0
+
+epoches: 150
+
+lrsheduler:    flatcosine
+lr_gamma:      0.5
+warmup_iter:   2000
+flat_epoch:    75      # plateau LR for epochs 0-75, cosine decay afterwards
+no_aug_epoch:  20      # last 20 epochs run without augmentation
+
+checkpoint_freq: 10
+
+train_dataloader:
+  total_batch_size: 8
+  num_workers:      4
+  shuffle:          True
+  drop_last:        True
+
+  dataset:
+    transforms:
+      ops:
+        # Stage-1 mosaic emits 320 px tiles that are resized to 640 below.
+        - {type: Mosaic, output_size: 320, rotation_range: 10,
+           translation_range: [0.1, 0.1], scaling_range: [0.5, 1.5],
+           probability: 1.0, fill_value: 0, use_cache: True,
+           max_cached_images: 50, random_pop: True}
+        - {type: RandomPhotometricDistort, p: 0.5}
+        - {type: RandomZoomOut, fill: 0}
+        - {type: RandomIoUCrop, p: 0.8}
+        - {type: SanitizeBoundingBoxes, min_size: 1}
+        - {type: RandomHorizontalFlip}
+        - {type: Resize, size: [640, 640]}
+        - {type: SanitizeBoundingBoxes, min_size: 1}
+        - {type: ConvertPILImage, dtype: 'float32', scale: True}
+        - {type: ConvertBoxes, fmt: 'cxcywh', normalize: True}
+      policy:
+        epoch: [8, 75, 130]
+        ops:   ['Mosaic', 'RandomPhotometricDistort', 'RandomZoomOut', 'RandomIoUCrop']
+      mosaic_prob: 0.5
+
+  collate_fn:
+    mixup_prob:   0.5
+    mixup_epochs: [8, 75]
+    stop_epoch:   130            # switch to the no-augmentation stage here
+    copyblend_prob:   0.5
+    copyblend_epochs: [8, 130]
+    area_threshold:   100
+    num_objects:      3
+    with_expand:      True
+    expand_ratios:    [0.1, 0.25]
+    ema_restart_decay: 0.9999    # EMA warm-restart at the stage switch
+    base_size_repeat:  4
+
+val_dataloader:
+  total_batch_size: 8
+  num_workers:      4
+
+optimizer:
+  type: AdamW
+  params:
+    -
+      params: '^(?=.*backbone)(?!.*norm|bn).*$'
+      lr: 0.0000125              # backbone LR = base LR / 20
+    -
+      params: '^(?=.*(?:encoder|decoder))(?=.*(?:norm|bn)).*$'
+      weight_decay: 0.           # no weight decay on norm layers
+
+  lr:            0.00025
+  betas:         [0.9, 0.999]
+  weight_decay:  0.000125

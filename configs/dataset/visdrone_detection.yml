@@ -1,0 +1,55 @@
+# VisDrone2019-DET -- COCO-format dataset config
+#
+# 10 classes (0-indexed): pedestrian, people, bicycle, car, van, truck,
+#                         tricycle, awning-tricycle, bus, motor
+#
+# The official release ships per-image .txt annotations; convert them to a
+# single COCO json with `tools/convert_visdrone_to_coco.py`, see
+# datasets/README.md.
+#
+# Expected layout (relative to the repository root):
+#
+#   data/VisDrone2019/
+#     images/{train,val}/*.jpg
+#     annotations/instances_{train,val}.json
+
+task: detection
+
+evaluator:
+  type: CocoEvaluator
+  iou_types: ['bbox', ]
+
+num_classes: 10
+remap_mscoco_category: False   # not MS-COCO, keep the original category ids
+
+train_dataloader:
+  type: DataLoader
+  dataset:
+    type: CocoDetection
+    img_folder: ./data/VisDrone2019/images/train
+    ann_file:   ./data/VisDrone2019/annotations/instances_train.json
+    return_masks: False
+    transforms:
+      type: Compose
+      ops: ~
+  shuffle: True
+  num_workers: 4
+  drop_last: True
+  collate_fn:
+    type: BatchImageCollateFunction
+
+val_dataloader:
+  type: DataLoader
+  dataset:
+    type: CocoDetection
+    img_folder: ./data/VisDrone2019/images/val
+    ann_file:   ./data/VisDrone2019/annotations/instances_val.json
+    return_masks: False
+    transforms:
+      type: Compose
+      ops: ~
+  shuffle: False
+  num_workers: 4
+  drop_last: False
+  collate_fn:
+    type: BatchImageCollateFunction

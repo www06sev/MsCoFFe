@@ -214,25 +214,6 @@ this repository. All training runs use the same recipe
 metrics at the end of the no-augmentation plateau and are not the ones the
 paper reports -- the reported numbers are `best50` / `best50-95`.
 
-> **Cross-framework caveat:** the DEIMv2 runs use the DEIM matching loss
-> and the Ultralytics runs use the Ultralytics loss. Numbers from the two
-> frameworks are not directly comparable; use the framework-level baseline
-> as the reference when comparing to `+MsCoFFe`.
-
-| Detector | Dataset | Config | mAP@50 | mAP@50-95 |
-| -------- | ------- | ------ | -----: | --------: |
-| YOLO26-L (baseline) | UAVDT refined | `yolo26l.yaml` via Ultralytics | 0.604 | 0.449 |
-| YOLO26-L **+ MsCoFFe** | UAVDT refined | `integrations/ultralytics/cfg/yolo26-mscoffe.yaml` | 0.604 | 0.441 |
-| DEIMv2-HGNetv2-L (baseline) | UAVDT refined | `configs/deimv2/deimv2_hgnetv2l_uavdt_baseline.yml` | 0.630 | 0.474 |
-| DEIMv2-HGNetv2-L **+ MsCoFFe** | UAVDT refined | `configs/deimv2/deimv2_hgnetv2l_uavdt_mscoffe.yml` | **0.650** | 0.484 |
-| DEIMv2-DINOv3-M (baseline) | UAVDT refined | `configs/deimv2/deimv2_dinov3m_uavdt_baseline.yml` | 0.615 | 0.442 |
-| DEIMv2-DINOv3-M **+ MsCoFFe** | UAVDT refined | `configs/deimv2/deimv2_dinov3m_uavdt_mscoffe.yml` | **0.644** | **0.472** |
-| DEIM RT-DETRv2-R50 (baseline) | UAVDT refined | `configs/rtdetr/rtdetr_r50_uavdt_baseline.yml` | 0.601 | 0.437 |
-| DEIM RT-DETRv2-R50 **+ MsCoFFe** | UAVDT refined | `configs/rtdetr/rtdetr_r50_uavdt_mscoffe.yml` | **0.646** | **0.487** |
-
-Source logs live at the training `output_dir` of each run; the scripts
-under `scripts/` regenerate the summary table from them.
-
 ## 9. Pre-trained weights
 
 Backbone weights are downloaded on first run (or placed by hand in

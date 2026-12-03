@@ -1,5 +1,5 @@
 # MsCoFFe
-
+**[▶ Watch the detection demo](#detection-demo)** — Side-by-side RGB and infrared inputs with MsCoFFe vehicle detections on DroneVehicle validation images.
 **M**ulti-scale **C**ollaborative **F**requency-**F**eature enhancement for
 UAV object detection.
 

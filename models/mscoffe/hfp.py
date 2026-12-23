@@ -3,8 +3,7 @@ HFP -- High-Frequency Perception module.
 
 Motivation
 ----------
-The silhouette of a small vehicle lives almost entirely in the high-frequency
-part of the spectrum, which is exactly what repeated down-sampling destroys.
+High-frequency responses may reflect object boundaries, background texture or noise.
 HFP applies a 2-D DCT, zeroes the low-frequency quadrant (the top-left
 ``ratio`` fraction of the coefficient grid), transforms back, and uses the
 resulting high-pass response as a multiplicative attention map -- once

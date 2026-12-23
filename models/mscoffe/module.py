@@ -2,8 +2,8 @@
 MsCoFFeModule -- the composite block used by the detectors.
 
 The four sub-modules are complementary rather than sequential: MKP widens the
-spatial receptive field, FCM cross-gates context against detail, HFP recovers
-the high-frequency silhouette of small objects, and SDP pulls in context from
+spatial receptive field, FCM cross-gates context against detail, HFP weights
+features using high-frequency responses, and SDP pulls in context from
 the next coarser pyramid level.  They are therefore run **in parallel** on the
 same input, concatenated along the channel axis, projected back to ``c`` by a
 1x1 Conv-BN-SiLU, and finally added to the input:
@@ -32,7 +32,7 @@ __all__ = ['MsCoFFeModule']
 
 
 class MsCoFFeModule(nn.Module):
-    """Multi-scale Collaborative Frequency-Feature enhancement block.
+    """Multi-stage Composite Feature Enhancement block.
 
     Args:
         c: channel width of the input and of the output (the block is

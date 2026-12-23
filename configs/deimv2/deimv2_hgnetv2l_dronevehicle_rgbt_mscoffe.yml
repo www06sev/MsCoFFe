@@ -1,22 +1,6 @@
 # DEIMv2-HGNetv2-L + MsCoFFe, dual-stream RGB-T variant | DroneVehicle (5 classes)
 #
-# Optional extension of the paper: the same MsCoFFe encoder, fed by two backbones.
-#   - IR backbone   (HGNetv2-L) receives x[:, 3:]  -- the primary modality
-#   - RGB backbone  (HGNetv2-L, deep-copied from the IR one) receives x[:, :3]
-#   - ZeroConv2d x3 (P3/P4/P5), weight and bias initialised to zero, so at step 0
-#     the network is numerically identical to the IR-only model
-#   - HybridEncoder + MsCoFFe (all four modules) consumes the fused pyramid
-#   - DEIMTransformer decoder, unchanged
-#
-# Trained by `train_rgbt.py`, which selects the stage via --stage:
-#   Stage 1: freeze the IR backbone, encoder and decoder; train only the RGB
-#            branch and the zero convolutions
-#   Stage 2: unfreeze everything and fine-tune jointly at a very small LR
-#
-# Note: multi-scale training is deliberately disabled here.  The DCT inside
-# HFP/FCM runs through cuFFT, which under fp16 only supports power-of-two sizes;
-# a 576 px input would produce 72x72 features and fail.  The input is therefore
-# pinned to 640x640 (`base_size_repeat: ~`).
+# Historical ungated RGB residual. For the gated forward path see configs/deimv2/dronevehicle_gated_rgb_ir.yml.
 
 __include__: [
   '../runtime.yml',

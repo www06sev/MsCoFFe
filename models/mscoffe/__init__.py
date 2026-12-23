@@ -1,12 +1,12 @@
 """
-MsCoFFe: Multi-scale Collaborative Frequency-Feature Enhancement
+MsCoFFe: Multi-stage Composite Feature Enhancement
 =================================================================
 
-Framework-agnostic reference implementation of the four modules proposed in the
-paper, plus the composite block that wires them together.
+Feature branches used in MsCoFFe and the block that combines them.
+The HFP and SDP design builds on HS-FPN.
 
     MKPConv       (models.mscoffe.mkp)  -- multi-kernel perception
-    FCM           (models.mscoffe.fcm)  -- feature cross-fusion
+    FCM           (models.mscoffe.fcm)  -- feature complementary mapping
     HFP           (models.mscoffe.hfp)  -- high-frequency perception
     SDPFusion     (models.mscoffe.sdp)  -- spatial dependency perception fusion
     MsCoFFeModule (models.mscoffe.module) -- parallel composition + residual

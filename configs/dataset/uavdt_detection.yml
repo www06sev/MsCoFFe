@@ -2,10 +2,7 @@
 #
 # 3 classes: car, truck, bus  (0-indexed category ids)
 #
-# The original UAVDT annotations contain a large number of unlabelled /
-# mis-labelled vehicles; we release the refinement script and the resulting
-# annotation files, see datasets/README.md.  Use `uavdt_original_detection.yml`
-# to reproduce the numbers on the *unrefined* labels.
+# See datasets/UAVDT-Clean/README.md for split and release details.
 #
 # Expected layout (relative to the repository root, or use an absolute path of
 # your own -- nothing else in the repo depends on this location):

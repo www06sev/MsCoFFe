@@ -9,6 +9,7 @@ Copyright(c) 2023 lyuwenyu. All Rights Reserved.
 
 from .deim import DEIM
 from .deim_dual_stream import DualStreamDEIM, ZeroConv2d
+from .gated_rgb_ir import GatedRGBIRDEIM
 
 from .matcher import HungarianMatcher
 

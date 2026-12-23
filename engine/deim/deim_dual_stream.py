@@ -137,6 +137,9 @@ class DualStreamDEIM(nn.Module):
     # ------------------------------------------------------------------
     # 前向
     # ------------------------------------------------------------------
+    def _fuse_level(self, level, ir, rgb):
+        return ir + self.zero_convs[level](rgb)
+
     def forward(self, x: torch.Tensor, targets=None):
         if x.dim() != 4 or x.size(1) != 6:
             raise RuntimeError(
@@ -160,7 +163,7 @@ class DualStreamDEIM(nn.Module):
         # 零卷积残差注入: feat_ir[i] = feat_ir[i] + ZeroConv(feat_rgb[i])
         fused = []
         for i, (f_ir, f_rgb) in enumerate(zip(feat_ir, feat_rgb)):
-            fused.append(f_ir + self.zero_convs[i](f_rgb))
+            fused.append(self._fuse_level(i, f_ir, f_rgb))
 
         x = self.encoder(fused)
         x = self.decoder(x, targets)

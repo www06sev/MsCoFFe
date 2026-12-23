@@ -1,0 +1,8 @@
+# Gated RGB-IR model definition. The base provides the paired data and detector settings.
+__include__: ['deimv2_hgnetv2l_dronevehicle_rgbt_mscoffe.yml']
+output_dir: ./outputs/dronevehicle_gated_rgb_ir
+model: GatedRGBIRDEIM
+GatedRGBIRDEIM:
+  backbone: HGNetv2
+  encoder: HybridEncoder
+  decoder: DEIMTransformer

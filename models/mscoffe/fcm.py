@@ -1,5 +1,5 @@
 """
-FCM -- Feature Cross-fusion Module.
+FCM -- Feature Complementary Mapping.
 
 Motivation
 ----------

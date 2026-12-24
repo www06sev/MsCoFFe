@@ -1,6 +1,6 @@
 # MsCoFFe for UAV object detection
 
-**[Watch the RGB–IR detection demo](#detection-demo)** · [Use MsCoFFe in DEIM](#use-mscoffe-in-deim) · [Run the RGB–IR model](#paired-input-example) · [UAVDT-Clean](#uavdt-clean)
+**[Watch the RGB–IR detection demo](#detection-demo)** · [Use MsCoFFe in DEIM](#use-mscoffe-in-deim) · [Run the RGB–IR model](#paired-input-example)
 
 This repository provides **Multi-stage Composite Feature Enhancement (MsCoFFe)** and its RGB–IR extension for the paper *RGB-IR Detail-Preserving Feature Fusion for Robust UAV Object Detection in Complex Aerial Scenes*.
 
@@ -58,9 +58,9 @@ print(output["pred_logits"].shape, output["pred_boxes"].shape)
 
 For detections on real images, use a matching trained checkpoint and the detector postprocessor. This release provides the gated forward implementation. Compatibility with the checkpoint used for the demo has not been verified.
 
-## UAVDT-Clean
+## Using your own data
 
-The cleaned UAVDT annotations and frame mapping are pending release. [Dataset availability and input layout](datasets/UAVDT-Clean/README.md).
+Set the image directories and annotation paths in the [dataset configuration](docs/datasets.md) to use your own data.
 
 ## Credits
 

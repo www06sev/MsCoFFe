@@ -2,7 +2,7 @@
 #
 # 3 classes: car, truck, bus  (0-indexed category ids)
 #
-# See datasets/UAVDT-Clean/README.md for split and release details.
+# See datasets/UAVDT-Clean/README.md for the local input layout.
 #
 # Expected layout (relative to the repository root, or use an absolute path of
 # your own -- nothing else in the repo depends on this location):

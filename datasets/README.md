@@ -1,4 +1,4 @@
 # Datasets
 
-- [UAVDT-Clean availability and layout](UAVDT-Clean/README.md)
+- [Local input layout for UAVDT-Clean](UAVDT-Clean/README.md)
 - [Dataset configurations](../configs/dataset/)
